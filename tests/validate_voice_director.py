@@ -18,9 +18,10 @@ app = source_of(2)
 compile(app, "Farayzin_Studio_app_cell.py", "exec")
 
 # Extract the generated Chatterbox runner and compile it independently.
-m = re.search(r"RUNNER_CODE\s*=\s*r'''(.*?)\n'''", warmup, re.S)
-assert m, "RUNNER_CODE block not found"
-runner = m.group(1)
+matches = list(re.finditer(r"RUNNER_CODE\s*=\s*r'''(.*?)\n'''", warmup, re.S))
+assert matches, "RUNNER_CODE block not found"
+# The Warm-Up cell contains multiple runners. The final assignment is Chatterbox.
+runner = matches[-1].group(1)
 compile(runner, "run_tts.py", "exec")
 
 # Extract and compile the persistent Warm GPU worker template.
