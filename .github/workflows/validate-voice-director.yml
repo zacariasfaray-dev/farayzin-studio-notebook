@@ -1,0 +1,21 @@
+name: Validate Farayzin Voice Director
+
+on:
+  push:
+    branches:
+      - feat/expressive-voice-director
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  notebook-and-parser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Validate notebook, runner, warm worker and parser
+        run: python tests/validate_voice_director.py
