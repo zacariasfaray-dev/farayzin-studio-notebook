@@ -157,7 +157,7 @@ assert invalid[0]["meta"]["warnings"]
 # Test 6: header-only narrator tags and inline short/medium pauses are controls,
 # never spoken text. This mirrors the uploaded script's exact format.
 header_only = parse(
-    "[speaker_1][character=narrator][emotion=intrigue][intensity=2][pace=slow]\\n\\n"
+    "[speaker_1][character=narrator][emotion=intrigue][intensity=2][pace=slow]\n\n"
     "At six forty-two, Faray opened the door. [pause=short] It was a stone. [pause=medium] He looked up.",
     mode="single",
 )
