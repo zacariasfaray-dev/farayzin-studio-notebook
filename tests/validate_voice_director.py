@@ -47,7 +47,7 @@ compile(warmup, "Farayzin_Studio_warmup_cell.py", "exec")
 compile(app, "Farayzin_Studio_app_cell.py", "exec")
 
 # Extract the generated Chatterbox runner and compile it independently.
-matches = list(re.finditer(r"RUNNER_CODE\s*=\s*r'''(.*?)\n'''", warmup, re.S))
+matches = list(re.finditer(r"RUNNER_CODE\s*=\s*r'''(.*?)\n'''", warmup_body, re.S))
 assert matches, "RUNNER_CODE block not found"
 # The Warm-Up cell contains multiple runners. The final assignment is Chatterbox.
 runner = matches[-1].group(1)
