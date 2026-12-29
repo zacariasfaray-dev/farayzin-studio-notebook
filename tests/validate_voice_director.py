@@ -71,18 +71,23 @@ assert ".log.ok" in app and "chunk-complete" in app
 assert "_previous_tunnel" in app and "_farayzin_uvicorn_server" in app
 assert "trycloudflare" in app
 
-# Cloudflare regression checks: trust local FastAPI health and the
-# cloudflared edge-registration log. Never probe trycloudflare DNS from Colab.
+# Cloudflare Quick Tunnel regression checks:
+# wait for public DNS-over-HTTPS publication; never probe the tunnel hostname
+# through Colab's local resolver and never restart a tunnel on NXDOMAIN.
 assert "_local_health_url" in app and "_local_ready = False" in app
 assert "if not _local_ready:" in app
 assert "_tunnel_registered = False" in app
 assert 're.search(r"Registered tunnel connection"' in app
-assert "O Colab não testa o domínio público por DNS local" in app
-assert "O túnel foi mantido ativo" in app
-assert "if public_url and tunnel is not None and tunnel.poll() is None:" in app
-assert "The Uvicorn server thread stopped unexpectedly." in app
+assert "https://dns.google/resolve" in app
+assert "https://cloudflare-dns.com/dns-query" in app
+assert "application/dns-json" in app
+assert '"Status"' in app or "_dns_status" in app
+assert "_dns_deadline = time.monotonic() + (15 * 60)" in app
+assert "_tunnel_dns_ready = True" in app
+assert "DNS PENDENTE" in app
+assert "Não executes novamente a célula Web App." in app
 assert 'urlopen(public_url + "/api/health"' not in app
-assert "Link temporário: funciona enquanto a sessão Colab" in app
+assert "The Uvicorn server thread stopped unexpectedly." in app
 
 
 # Execute only parser-related definitions with standard-library dependencies.
