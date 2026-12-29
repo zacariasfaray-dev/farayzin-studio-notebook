@@ -10,6 +10,7 @@ on:
       - fix/cloudflare-url-healthcheck-2026-12-29
       - fix/keep-cloudflare-tunnel-on-dns-check-failure-2026-12-29
       - fix/wait-for-quick-tunnel-dns-publication-2026-12-29
+      - fix/parse-inline-voice-director-tags-2026-12-29
   pull_request:
     branches:
       - main
