@@ -81,6 +81,7 @@ assert "public_url = None" in app
 assert "do not use an unverified URL" in app.lower()
 assert "The Uvicorn server thread stopped unexpectedly." in app
 assert "runners" in app[app.index("_tunnel_verified = False"):]
+assert "Este link é temporário" in app
 
 
 # Execute only parser-related definitions with standard-library dependencies.
