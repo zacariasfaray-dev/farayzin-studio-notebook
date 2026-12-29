@@ -21,6 +21,28 @@ def source_containing(marker):
 warmup = source_containing("# @title Farayzin Studio · Warm-Up Tools")
 app = source_containing("# @title Farayzin Studio · Web App")
 
+# The Colab form title must be the first line. Execute the original warm-up
+# body through IPython's capture magic so output remains hidden without
+# putting %%capture ahead of the form title.
+warmup_tree = ast.parse(warmup)
+capture_call = next(
+    node for node in ast.walk(warmup_tree)
+    if isinstance(node, ast.Call)
+    and isinstance(node.func, ast.Attribute)
+    and node.func.attr == "run_cell_magic"
+    and len(node.args) >= 3
+)
+warmup_body = ast.literal_eval(capture_call.args[2])
+assert warmup.splitlines()[0] == "# @title Farayzin Studio · Warm-Up Tools"
+assert "%%capture" not in warmup
+assert "!pip install -q -U openai-whisper" in warmup_body
+assert "!apt-get update -qq && apt-get install -y -qq ffmpeg" in warmup_body
+assert len(nb["cells"]) == 3
+assert nb["cells"][0].get("metadata", {}).get("collapsed") is True
+assert nb["cells"][1].get("metadata", {}).get("cellView") == "form"
+assert nb["cells"][2].get("metadata", {}).get("cellView") == "form"
+compile(warmup, "Farayzin_Studio_warmup_cell.py", "exec")
+
 # Validate notebook JSON and full web-app Python syntax.
 compile(app, "Farayzin_Studio_app_cell.py", "exec")
 
