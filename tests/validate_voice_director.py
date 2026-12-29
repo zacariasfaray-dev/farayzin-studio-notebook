@@ -154,7 +154,28 @@ assert invalid[0]["meta"]["emotion"] == "neutral"
 assert invalid[0]["meta"]["intensity"] == 3
 assert invalid[0]["meta"]["warnings"]
 
-# Test 6: no extra pause is appended after the final line.
+# Test 6: header-only narrator tags and inline short/medium pauses are controls,
+# never spoken text. This mirrors the uploaded script's exact format.
+header_only = parse(
+    "[speaker_1][character=narrator][emotion=intrigue][intensity=2][pace=slow]\n\n"
+    "At six forty-two, Faray opened the door. [pause=short] It was a stone. [pause=medium] He looked up.",
+    mode="single",
+)
+assert len(header_only) == 3
+assert [x["text"] for x in header_only] == [
+    "At six forty-two, Faray opened the door.",
+    "It was a stone.",
+    "He looked up.",
+]
+assert header_only[0]["meta"]["character"] == "narrator"
+assert header_only[0]["meta"]["emotion"] == "intrigue"
+assert header_only[0]["meta"]["intensity"] == 2
+assert header_only[0]["meta"]["pace"] == "slow"
+assert header_only[0]["meta"]["pause"] == 0.25
+assert header_only[1]["meta"]["pause"] == 0.60
+assert all("[pause=" not in x["text"] for x in header_only)
+
+# Test 7: no extra pause is appended after the final line.
 pause_fn = ns["_pause_after_segment"]
 last_pause = pause_fn(single[-1], None, 0.5, expressive_director=True)
 assert last_pause >= 0  # final-segment suppression is enforced by the synthesis loop.
