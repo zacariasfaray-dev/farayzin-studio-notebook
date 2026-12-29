@@ -7,6 +7,10 @@ on:
       - main
       - fix/notebook-bugs-2026-12-29
       - fix/notebook-colab-layout-2026-12-29
+      - fix/cloudflare-url-healthcheck-2026-12-29
+  pull_request:
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:

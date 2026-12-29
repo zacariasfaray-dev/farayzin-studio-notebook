@@ -71,6 +71,19 @@ assert ".log.ok" in app and "chunk-complete" in app
 assert "_previous_tunnel" in app and "_farayzin_uvicorn_server" in app
 assert "trycloudflare" in app
 
+# Cloudflare regression checks: never advertise a URL until both local FastAPI
+# and the public tunnel return a valid health response.
+assert "_local_health_url" in app and "_local_ready = False" in app
+assert "if not _local_ready:" in app
+assert "_tunnel_verified = False" in app
+assert "if public_url and _tunnel_verified:" in app
+assert "public_url = None" in app
+assert "do not use an unverified URL" in app.lower()
+assert "The Uvicorn server thread stopped unexpectedly." in app
+assert "runners" in app[app.index("_tunnel_verified = False"):]
+assert "Este link é temporário" in app
+
+
 # Execute only parser-related definitions with standard-library dependencies.
 runner_tree = ast.parse(runner)
 needed = {
