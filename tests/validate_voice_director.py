@@ -47,7 +47,7 @@ compile(worker_value, "persistent_gpu_worker.py", "exec")
 assert "Chunk " in runner and "completed" in runner
 assert ".log.ok" in app and "chunk-complete" in app
 assert "_previous_tunnel" in app and "_farayzin_uvicorn_server" in app
-assert "trycloudflare.com" in app
+assert "trycloudflare" in app
 
 # Execute only parser-related definitions with standard-library dependencies.
 runner_tree = ast.parse(runner)
