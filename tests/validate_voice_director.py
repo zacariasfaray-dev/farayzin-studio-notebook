@@ -21,27 +21,18 @@ def source_containing(marker):
 warmup = source_containing("# @title Farayzin Studio · Warm-Up Tools")
 app = source_containing("# @title Farayzin Studio · Web App")
 
-# The Colab form title must be the first line. Execute the original warm-up
-# body through IPython's capture magic so output remains hidden without
-# putting %%capture ahead of the form title.
-warmup_tree = ast.parse(warmup)
-capture_call = next(
-    node for node in ast.walk(warmup_tree)
-    if isinstance(node, ast.Call)
-    and isinstance(node.func, ast.Attribute)
-    and node.func.attr == "run_cell_magic"
-    and len(node.args) >= 3
-)
-warmup_body = ast.literal_eval(capture_call.args[2])
+# The Colab form title must be the first line and Warm-Up streams output live
+# (same startup experience as TryAIToday Studio).
+warmup_body = warmup
 assert warmup.splitlines()[0] == "# @title Farayzin Studio · Warm-Up Tools"
 assert "%%capture" not in warmup
+assert "run_cell_magic" not in warmup
 assert "!pip install -q -U openai-whisper" in warmup_body
 assert "!apt-get update -qq && apt-get install -y -qq ffmpeg" in warmup_body
 assert len(nb["cells"]) == 3
 assert nb["cells"][0].get("metadata", {}).get("collapsed") is True
 assert nb["cells"][1].get("metadata", {}).get("cellView") == "form"
 assert nb["cells"][2].get("metadata", {}).get("cellView") == "form"
-compile(warmup, "Farayzin_Studio_warmup_cell.py", "exec")
 
 # Validate notebook JSON and full web-app Python syntax.
 compile(app, "Farayzin_Studio_app_cell.py", "exec")
@@ -71,21 +62,16 @@ assert ".log.ok" in app and "chunk-complete" in app
 assert "_previous_tunnel" in app and "_farayzin_uvicorn_server" in app
 assert "trycloudflare" in app
 
-# Cloudflare Quick Tunnel regression checks:
-# wait for public DNS-over-HTTPS publication; never probe the tunnel hostname
-# through Colab's local resolver and never restart a tunnel on NXDOMAIN.
+# Startup checks: keep fast local FastAPI health check and print the
+# trycloudflare OPEN URL immediately (TryAIToday-style, no 15-min DNS block).
 assert "_local_health_url" in app and "_local_ready = False" in app
 assert "if not _local_ready:" in app
-assert "_tunnel_registered = False" in app
-assert 're.search(r"Registered tunnel connection"' in app
-assert "https://dns.google/resolve" in app
-assert "https://cloudflare-dns.com/dns-query" in app
-assert "application/dns-json" in app
-assert '"Status"' in app or "_dns_status" in app
-assert "_dns_deadline = time.monotonic() + (15 * 60)" in app
-assert "_tunnel_dns_ready = True" in app
-assert "DNS PENDENTE" in app
-assert "Não executes novamente a célula Web App." in app
+assert "--protocol" not in app
+assert "https://dns.google/resolve" not in app
+assert "https://cloudflare-dns.com/dns-query" not in app
+assert "DNS PENDENTE" not in app
+assert "FARAYZIN STUDIO READY" in app
+assert 'OPEN: {public_url}' in app
 assert 'urlopen(public_url + "/api/health"' not in app
 assert "The Uvicorn server thread stopped unexpectedly." in app
 
