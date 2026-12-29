@@ -75,13 +75,16 @@ assert "trycloudflare" in app
 # and the public tunnel return a valid health response.
 assert "_local_health_url" in app and "_local_ready = False" in app
 assert "if not _local_ready:" in app
-assert "_tunnel_verified = False" in app
-assert "if public_url and _tunnel_verified:" in app
-assert "public_url = None" in app
-assert "do not use an unverified URL" in app.lower()
+assert "_tunnel_registered = False" in app
+assert 're.search(r"Registered tunnel connection"' in app
+assert "O Colab não testa o domínio público por DNS local" in app
+assert "O túnel foi mantido ativo" in app
+assert "if public_url and tunnel is not None and tunnel.poll() is None:" in app
 assert "The Uvicorn server thread stopped unexpectedly." in app
-assert "runners" in app[app.index("_tunnel_verified = False"):]
-assert "Este link é temporário" in app
+# Never probe the trycloudflare hostname from Colab: its local resolver may
+# fail even when cloudflared has a registered edge connection.
+assert 'urlopen(public_url + "/api/health"' not in app
+assert "Este link é temporário" not in app  # replaced with shorter new wording
 
 
 # Execute only parser-related definitions with standard-library dependencies.
