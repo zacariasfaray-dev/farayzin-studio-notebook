@@ -6,13 +6,20 @@ from pathlib import Path
 NOTEBOOK = Path("Farayzin_Studio.ipynb")
 nb = json.loads(NOTEBOOK.read_text(encoding="utf-8"))
 
-def source_of(index):
-    cell = nb["cells"][index]
-    src = cell.get("source", "")
-    return "".join(src) if isinstance(src, list) else src
+def source_containing(marker):
+    for index, cell in enumerate(nb.get("cells", [])):
+        if cell.get("cell_type") != "code":
+            continue
+        src = cell.get("source", "")
+        text = "".join(src) if isinstance(src, list) else src
+        if marker in text:
+            return text
+    raise AssertionError(f"Notebook code cell containing {marker!r} was not found.")
 
-warmup = source_of(1)
-app = source_of(2)
+# Locate cells by stable titles rather than hard-coded indexes. Markdown or
+# explanatory cells may be inserted without breaking validation.
+warmup = source_containing("# @title Farayzin Studio · Warm-Up Tools")
+app = source_containing("# @title Farayzin Studio · Web App")
 
 # Validate notebook JSON and full web-app Python syntax.
 compile(app, "Farayzin_Studio_app_cell.py", "exec")
@@ -34,6 +41,13 @@ for node in ast.walk(tree):
             break
 assert isinstance(worker_value, str), "WARM_WORKER_CODE string not found"
 compile(worker_value, "persistent_gpu_worker.py", "exec")
+
+# Regression checks for the live Chatterbox chunk-completion indicator and
+# managed app lifecycle. These must remain present in the user-facing notebook.
+assert "Chunk " in runner and "completed" in runner
+assert ".log.ok" in app and "chunk-complete" in app
+assert "_previous_tunnel" in app and "_farayzin_uvicorn_server" in app
+assert "trycloudflare" in app
 
 # Execute only parser-related definitions with standard-library dependencies.
 runner_tree = ast.parse(runner)
