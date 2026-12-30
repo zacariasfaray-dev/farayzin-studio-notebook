@@ -62,17 +62,18 @@ assert ".log.ok" in app and "chunk-complete" in app
 assert "_previous_tunnel" in app and "_farayzin_uvicorn_server" in app
 assert "trycloudflare" in app
 
-# Startup checks: keep fast local FastAPI health check and print the
-# trycloudflare OPEN URL immediately (TryAIToday-style, no 15-min DNS block).
+# Startup checks: keep fast local FastAPI health check, live Warm-Up output,
+# and gate OPEN behind verified public DNS + HTTP 200 /api/health.
 assert "_local_health_url" in app and "_local_ready = False" in app
 assert "if not _local_ready:" in app
 assert "--protocol" not in app
-assert "https://dns.google/resolve" not in app
-assert "https://cloudflare-dns.com/dns-query" not in app
-assert "DNS PENDENTE" not in app
+assert 're.search(r"Registered tunnel connection"' in app
+assert "https://dns.google/resolve" in app
+assert "https://cloudflare-dns.com/dns-query" in app
+assert "_tunnel_http_ready = True" in app
+assert "DOMÍNIO AINDA NÃO ATIVO" in app
 assert "FARAYZIN STUDIO READY" in app
 assert 'OPEN: {public_url}' in app
-assert 'urlopen(public_url + "/api/health"' not in app
 assert "The Uvicorn server thread stopped unexpectedly." in app
 
 
