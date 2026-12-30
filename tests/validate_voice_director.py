@@ -167,6 +167,8 @@ pause_fn = ns["_pause_after_segment"]
 last_pause = pause_fn(single[-1], None, 0.5, expressive_director=True)
 assert last_pause >= 0  # final-segment suppression is enforced by the synthesis loop.
 
+assert "librosa.effects.time_stretch" not in runner, "Phase-vocoder time_stretch causes robotic speech!"
+
 print("PASS: notebook JSON")
 print("PASS: Web App Python syntax")
 print("PASS: Chatterbox runner Python syntax")
